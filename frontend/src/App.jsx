@@ -763,6 +763,7 @@ const navigation = {
     { name: 'Faculty', icon: 'F' },
     { name: 'Courses', icon: '▤' },
     { name: 'Batches', icon: '▦' },
+    { name: 'Tasks', icon: '✓' },
     { name: 'Attendance', icon: '✓' },
     { name: 'Fees & Payments', icon: '₹' },
     { name: 'Reports', icon: '▥' },
@@ -778,6 +779,7 @@ const navigation = {
   Student: [
     { name: 'My Overview', icon: '⌂' },
     { name: 'My Courses', icon: '▤' },
+    { name: 'My Tasks', icon: '▣' },
     { name: 'My Attendance', icon: '✓' },
     { name: 'Fee History', icon: '₹' },
     { name: 'My Profile', icon: '♙' },
@@ -3906,6 +3908,384 @@ function GenericPanel({ active, user, notify }) {
 // ======================================================
 
 
+
+function TaskPanel({ user, notify }) {
+  const isAdmin = user.role === 'Admin';
+  const [tasks, setTasks] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [batches, setBatches] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [workingId, setWorkingId] = useState(null);
+  const [error, setError] = useState('');
+  const [targetType, setTargetType] = useState('student');
+
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    dueDate: '',
+    studentId: '',
+    batchId: '',
+  });
+
+  const load = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      if (isAdmin) {
+        const [taskData, studentData, batchData] = await Promise.all([
+          api.tasks(),
+          api.students(),
+          api.batches(),
+        ]);
+
+        setTasks(safeArray(taskData));
+        setStudents(safeArray(studentData));
+        setBatches(safeArray(batchData));
+      } else {
+        const taskData = await api.myTasks();
+        setTasks(safeArray(taskData));
+      }
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [isAdmin]);
+
+  const changeForm = (event) => {
+    const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
+  };
+
+  const createTask = async (event) => {
+    event.preventDefault();
+    setError('');
+
+    if (!form.title.trim() || !form.dueDate) {
+      setError('Please enter the task title and due date.');
+      return;
+    }
+
+    if (targetType === 'student' && !form.studentId) {
+      setError('Please select a student.');
+      return;
+    }
+
+    if (targetType === 'batch' && !form.batchId) {
+      setError('Please select a batch.');
+      return;
+    }
+
+    const payload = {
+      title: form.title.trim(),
+      description: form.description.trim(),
+      dueDate: form.dueDate,
+      ...(targetType === 'student'
+        ? { studentId: Number(form.studentId) }
+        : { batchId: Number(form.batchId) }),
+    };
+
+    setSaving(true);
+
+    try {
+      await api.createTask(payload);
+
+      setForm({
+        title: '',
+        description: '',
+        dueDate: '',
+        studentId: '',
+        batchId: '',
+      });
+
+      notify?.('Task assigned successfully.');
+      await load();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateStatus = async (assignment, status) => {
+    const id = assignment.assignmentId;
+
+    if (!id) {
+      setError('Task assignment ID is missing. Please refresh the page.');
+      return;
+    }
+
+    setWorkingId(id);
+    setError('');
+
+    try {
+      await api.updateTaskStatus(id, status);
+      notify?.('Task status updated.');
+      await load();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setWorkingId(null);
+    }
+  };
+
+  const taskStatus = (status) => {
+    const value = String(status || 'PENDING').toUpperCase();
+    const css =
+      value === 'COMPLETED'
+        ? 'approved'
+        : value === 'IN_PROGRESS'
+          ? 'review'
+          : 'pending';
+
+    return <span className={`status ${css}`}>{value.replace('_', ' ')}</span>;
+  };
+
+  return (
+    <div className="task-assignment-page">
+      <PageHeading
+        eyebrow={isAdmin ? 'TASK MANAGEMENT' : 'STUDENT PORTAL'}
+        title={isAdmin ? 'Task Assignment' : 'My Tasks'}
+        description={
+          isAdmin
+            ? 'Create, assign and manage student tasks.'
+            : 'View your assigned work and update your task progress.'
+        }
+        action={
+          <button
+            className="btn btn-outline"
+            type="button"
+            onClick={load}
+            disabled={loading}
+          >
+            Refresh ↻
+          </button>
+        }
+      />
+
+      {error && <ErrorMessage message={error} />}
+
+      {isAdmin && (
+        <section className="task-create-card">
+          <div className="task-card-heading">
+            <div className="task-heading-icon">＋</div>
+            <div>
+              <h2>Create New Task</h2>
+              <p>Fill in the details below to assign work.</p>
+            </div>
+          </div>
+
+          <form onSubmit={createTask} className="task-form">
+            <div className="task-form-grid">
+              <div className="task-field">
+                <label htmlFor="task-title">Task Title</label>
+                <input
+                  id="task-title"
+                  name="title"
+                  value={form.title}
+                  onChange={changeForm}
+                  placeholder="e.g. Complete Java Assignment"
+                  required
+                />
+              </div>
+
+              <div className="task-field">
+                <label htmlFor="task-due-date">Due Date</label>
+                <input
+                  id="task-due-date"
+                  type="date"
+                  name="dueDate"
+                  value={form.dueDate}
+                  onChange={changeForm}
+                  min={new Date().toISOString().slice(0, 10)}
+                  required
+                />
+              </div>
+
+              <div className="task-field">
+                <label htmlFor="task-target">Assign To</label>
+                <select
+                  id="task-target"
+                  value={targetType}
+                  onChange={(event) => setTargetType(event.target.value)}
+                >
+                  <option value="student">Individual Student</option>
+                  <option value="batch">Entire Batch</option>
+                </select>
+              </div>
+
+              <div className="task-field">
+                {targetType === 'student' ? (
+                  <>
+                    <label htmlFor="task-student">Select Student</label>
+                    <select
+                      id="task-student"
+                      name="studentId"
+                      value={form.studentId}
+                      onChange={changeForm}
+                      required
+                    >
+                      <option value="">Choose a student</option>
+                      {students.map((student) => (
+                        <option key={student.id} value={student.id}>
+                          {student.fullName || student.name || `Student ${student.id}`}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="task-batch">Select Batch</label>
+                    <select
+                      id="task-batch"
+                      name="batchId"
+                      value={form.batchId}
+                      onChange={changeForm}
+                      required
+                    >
+                      <option value="">Choose a batch</option>
+                      {batches.map((batch) => (
+                        <option key={batch.id} value={batch.id}>
+                          {batch.name || `Batch ${batch.id}`}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+              </div>
+
+              <div className="task-field task-field-full">
+                <label htmlFor="task-description">Description</label>
+                <textarea
+                  id="task-description"
+                  name="description"
+                  value={form.description}
+                  onChange={changeForm}
+                  rows={4}
+                  placeholder="Write task instructions here..."
+                />
+              </div>
+            </div>
+
+            <div className="task-form-footer">
+              <span>Check the details before assigning the task.</span>
+              <button
+                className="task-submit-button"
+                type="submit"
+                disabled={saving}
+              >
+                {saving ? 'Assigning...' : '＋ Assign Task'}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <section className="task-list-section">
+        <Panel
+          title={isAdmin ? 'Assigned Tasks' : 'Assigned To Me'}
+          subtitle={
+            isAdmin
+              ? 'Each row represents one student task assignment.'
+              : 'Complete your work before the due date.'
+          }
+        >
+          {loading ? (
+            <LoadingState />
+          ) : (
+            <DataTable
+              rows={tasks}
+              emptyMessage={
+                isAdmin
+                  ? 'No tasks have been assigned yet.'
+                  : 'You do not have any assigned tasks yet.'
+              }
+              columns={[
+                {
+                  label: 'TASK',
+                  render: (item) => (
+                    <>
+                      <b>{item.title || '-'}</b>
+                      {item.description && (
+                        <div className="table-secondary">
+                          {item.description}
+                        </div>
+                      )}
+                    </>
+                  ),
+                },
+                ...(isAdmin
+                  ? [{
+                      label: 'STUDENT',
+                      render: (item) =>
+                        item.studentName || `Student ${item.studentId || '-'}`,
+                    }]
+                  : []),
+                ...(isAdmin
+                  ? [{
+                      label: 'BATCH',
+                      render: (item) => item.batchName || '-',
+                    }]
+                  : []),
+                {
+                  label: 'DUE DATE',
+                  render: (item) => formatDate(item.dueDate),
+                },
+                {
+                  label: 'STATUS',
+                  render: (item) => taskStatus(item.status),
+                },
+                ...(!isAdmin
+                  ? [{
+                      label: 'UPDATE STATUS',
+                      render: (item) => (
+                        <div className="task-status-actions">
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-small"
+                            disabled={
+                              workingId === item.assignmentId ||
+                              item.status === 'IN_PROGRESS' ||
+                              item.status === 'COMPLETED'
+                            }
+                            onClick={() => updateStatus(item, 'IN_PROGRESS')}
+                          >
+                            Start
+                          </button>
+
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-small"
+                            disabled={
+                              workingId === item.assignmentId ||
+                              item.status === 'COMPLETED'
+                            }
+                            onClick={() => updateStatus(item, 'COMPLETED')}
+                          >
+                            {workingId === item.assignmentId
+                              ? 'Saving...'
+                              : 'Complete'}
+                          </button>
+                        </div>
+                      ),
+                    }]
+                  : []),
+              ]}
+            />
+          )}
+        </Panel>
+      </section>
+    </div>
+  );
+}
+
+
 function PlaceholderPanel({ active, user }) {
   const [report, setReport] = useState(null);
   const [reportLoading, setReportLoading] = useState(false);
@@ -4839,6 +5219,15 @@ function StudentOverview({ user, onNavigate }) {
                   <i>→</i>
                 </button>
 
+                <button onClick={() => onNavigate('My Tasks')}>
+                  <span className="quick-icon purple">▣</span>
+                  <span>
+                    <b>My Tasks</b>
+                    <small>View and complete assigned work</small>
+                  </span>
+                  <i>→</i>
+                </button>
+
                 <button onClick={() => onNavigate('My Attendance')}>
                   <span className="quick-icon blue">✓</span>
                   <span>
@@ -4975,6 +5364,10 @@ export default function App() {
         onNavigate={navigate}
       />
     );
+  } else if (active === 'Tasks' && role === 'Admin') {
+    content = <TaskPanel user={currentUser} notify={notify} />;
+  } else if (active === 'My Tasks' && role === 'Student') {
+    content = <TaskPanel user={currentUser} notify={notify} />;
   } else if (active === 'Admissions' && role === 'Admin') {
     content = <AdmissionsPanel notify={notify} />;
   } else if (active === 'Students' && role === 'Admin') {

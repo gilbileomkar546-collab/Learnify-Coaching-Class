@@ -215,6 +215,26 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  // ---------- TASK ASSIGNMENT ----------
+
+  tasks: () =>
+    request('/tasks'),
+
+  myTasks: () =>
+    request('/tasks/my'),
+
+  createTask: (payload) =>
+    request('/tasks', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateTaskStatus: (assignmentId, status) =>
+    request(`/tasks/assignments/${assignmentId}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    }),
+
   // ---------- DASHBOARD ----------
 
   dashboardStats: () =>

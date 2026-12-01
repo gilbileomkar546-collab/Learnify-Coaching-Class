@@ -68,6 +68,29 @@ public class SecurityConfig {
                     "/error"
                 ).permitAll()
 
+                // TASK MANAGEMENT: ADMIN ONLY
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/tasks"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/tasks"
+                ).hasRole("ADMIN")
+
+                // STUDENT: VIEW OWN TASKS
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/tasks/my"
+                ).hasRole("STUDENT")
+
+                // STUDENT: UPDATE OWN TASK STATUS
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/api/tasks/assignments/*/status"
+                ).hasRole("STUDENT")
+
                 // FACULTY LIST: ADMIN ONLY
                 .requestMatchers(
                     HttpMethod.GET,

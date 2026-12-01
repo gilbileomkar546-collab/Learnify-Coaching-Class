@@ -3855,3 +3855,350 @@ tbody tr:hover { background: #fff4f5 !important; }
     max-width: 130px;
   }
 }
+
+
+
+/* ================= TASK ASSIGNMENT DESIGN ================= */
+
+.task-assignment-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.task-assignment-page .management-form {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 16px;
+  padding: 28px;
+  margin-top: 22px;
+  box-shadow: 0 5px 20px rgba(15, 35, 65, 0.06);
+}
+
+.task-assignment-page .management-form h2,
+.task-assignment-page .management-form h3 {
+  color: #142b4a;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.task-assignment-page .management-form p {
+  color: #718096;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.task-assignment-page .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.task-assignment-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.task-assignment-page .form-group label {
+  color: #243b5a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.task-assignment-page .form-group input,
+.task-assignment-page .form-group select,
+.task-assignment-page .form-group textarea,
+.task-assignment-page input,
+.task-assignment-page select,
+.task-assignment-page textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #243b5a;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.task-assignment-page textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.task-assignment-page input:focus,
+.task-assignment-page select:focus,
+.task-assignment-page textarea:focus {
+  border-color: #244d7c;
+  box-shadow: 0 0 0 3px rgba(36, 77, 124, 0.10);
+}
+
+.task-assignment-page .full-width {
+  grid-column: 1 / -1;
+}
+
+.task-assignment-page button,
+.task-assignment-page .btn-primary {
+  min-height: 44px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #173b65;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.task-assignment-page button:hover,
+.task-assignment-page .btn-primary:hover {
+  background: #c73542;
+  transform: translateY(-1px);
+}
+
+.task-assignment-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.task-assignment-page .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.task-assignment-page .table-container {
+  overflow-x: auto;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+}
+
+.task-assignment-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.task-assignment-page th {
+  background: #f2f5f9;
+  color: #243b5a;
+  padding: 14px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.task-assignment-page td {
+  padding: 14px;
+  border-top: 1px solid #edf0f5;
+  color: #43536a;
+  font-size: 13px;
+}
+
+.task-assignment-page .btn-small {
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .task-assignment-page .management-form {
+    padding: 18px;
+  }
+
+  .task-assignment-page .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .task-assignment-page .full-width {
+    grid-column: auto;
+  }
+
+  .task-assignment-page .form-actions {
+    justify-content: stretch;
+  }
+
+  .task-assignment-page .form-actions button {
+    width: 100%;
+  }
+}
+
+
+/* ========== LEARNIFY TASK ASSIGNMENT ========== */
+
+.task-assignment-page {
+  width: 100%;
+}
+
+.task-create-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 16px;
+  padding: 28px;
+  margin: 22px 0;
+  box-shadow: 0 5px 22px rgba(20, 43, 74, 0.06);
+}
+
+.task-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.task-heading-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf3fa;
+  color: #173b65;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.task-card-heading h2 {
+  margin: 0 0 5px;
+  color: #173b65;
+  font-size: 21px;
+}
+
+.task-card-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.task-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.task-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.task-field label {
+  color: #263c58;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.task-field input,
+.task-field select,
+.task-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #243b5a;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.task-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.task-field input:focus,
+.task-field select:focus,
+.task-field textarea:focus {
+  border-color: #244d7c;
+  box-shadow: 0 0 0 3px rgba(36, 77, 124, 0.1);
+}
+
+.task-field-full {
+  grid-column: 1 / -1;
+}
+
+.task-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f5;
+}
+
+.task-form-footer span {
+  color: #7a8798;
+  font-size: 12px;
+}
+
+.task-submit-button {
+  min-height: 46px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 9px;
+  background: #173b65;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.task-submit-button:hover {
+  background: #c73542;
+  transform: translateY(-1px);
+}
+
+.task-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.task-list-section {
+  margin-top: 24px;
+}
+
+.task-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+@media (max-width: 700px) {
+  .task-create-card {
+    padding: 18px;
+  }
+
+  .task-form-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .task-field-full {
+    grid-column: auto;
+  }
+
+  .task-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .task-submit-button {
+    width: 100%;
+  }
+}

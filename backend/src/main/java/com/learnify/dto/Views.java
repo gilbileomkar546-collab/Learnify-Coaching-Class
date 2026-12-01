@@ -78,4 +78,20 @@ public class Views {
             LocalDateTime paidOn,
             String remarks
     ) {}
+
+    // TASK ASSIGNMENT RESPONSE
+    public record TaskView(
+            Long assignmentId,
+            Long taskId,
+            String title,
+            String description,
+            LocalDate dueDate,
+            Long studentId,
+            String studentName,
+            Long batchId,
+            String batchName,
+            String status,
+            LocalDateTime assignedAt,
+            LocalDateTime completedAt
+    ) {}
 }

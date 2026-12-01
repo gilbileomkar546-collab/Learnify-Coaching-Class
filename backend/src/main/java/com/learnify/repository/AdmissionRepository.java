@@ -27,6 +27,24 @@ public interface AdmissionRepository extends JpaRepository<Admission, Long> {
 
     boolean existsByStudentId(Long studentId);
 
+    // Find approved admissions in a selected batch
+    List<Admission> findByBatchIdAndStatus(
+            Long batchId,
+            AdmissionStatus status
+    );
+
+    // Find unique approved students in a selected batch
+    @Query("""
+        SELECT DISTINCT a.student
+        FROM Admission a
+        WHERE a.batch.id = :batchId
+        AND a.status = :status
+    """)
+    List<AppUser> findDistinctStudentsByBatchIdAndStatus(
+            @Param("batchId") Long batchId,
+            @Param("status") AdmissionStatus status
+    );
+
     // Get approved students from batches assigned to a faculty member
     @Query("""
         SELECT DISTINCT a.student
