@@ -4,7 +4,7 @@
 
 Learnify is a web-based Coaching Class Admission Management System developed to simplify and digitize the daily activities of a coaching institute.
 
-The system provides a centralized platform for managing student registration, course details, batches, faculty, admissions, attendance, fee payments and reports.
+The system provides a centralized platform for managing student registration, courses, batches, faculty, admissions, attendance, fee payments, task assignments and reports.
 
 It provides three types of users: Admin, Student and Faculty. Each user has access to features according to their role.
 
@@ -39,7 +39,6 @@ It provides three types of users: Admin, Student and Faculty. Each user has acce
 ### Development and Testing Tools
 - Visual Studio Code
 - MySQL Workbench
-- Postman
 - Swagger / OpenAPI
 - Git and GitHub
 
@@ -53,6 +52,8 @@ It provides three types of users: Admin, Student and Faculty. Each user has acce
 - View and manage admission applications.
 - Approve or reject admissions.
 - Manage fee payment records.
+- Create tasks for individual students or entire batches.
+- View assigned tasks and their completion status.
 - View dashboard statistics and reports.
 
 ### Student
@@ -62,6 +63,8 @@ It provides three types of users: Admin, Student and Faculty. Each user has acce
 - Check admission status.
 - View personal attendance records.
 - View fee payment history.
+- View assigned tasks.
+- Update task status to In Progress or Completed.
 
 ### Faculty
 - Login to the faculty portal.
@@ -81,11 +84,16 @@ It provides three types of users: Admin, Student and Faculty. Each user has acce
 8. Attendance Management
 9. Fee Management
 10. Reports
+11. Task Assignment
 
 ## 6. Project Folder Structure
 
 ```text
 learnify-fullstack/
+│
+├── .github/
+│   └── workflows/
+│       └── deploy-frontend.yml
 │
 ├── backend/
 │   ├── src/
@@ -99,7 +107,8 @@ learnify-fullstack/
 │   ├── src/
 │   ├── public/
 │   ├── package.json
-│   └── ...
+│   ├── package-lock.json
+│   └── vite.config.js
 │
 ├── Documentation/
 │   ├── Learnify_Database.sql
@@ -118,6 +127,8 @@ learnify-fullstack/
 
 ## 7. System Requirements
 
+Install the following software before running the project:
+
 - Java Development Kit (JDK) 21
 - Node.js and npm
 - MySQL Server 8
@@ -127,20 +138,32 @@ learnify-fullstack/
 
 ## 8. Database Setup
 
-1. Start the MySQL Server.
-2. Create a database named `learnify_db`, or allow the application to create it.
-3. Import the supplied `Learnify_Database.sql` backup if you want to restore the existing project data.
-4. Configure the database connection using environment variables.
+1. Start MySQL Server.
+2. Open MySQL Workbench.
+3. Create a database named `learnify_db`.
+
+```sql
+CREATE DATABASE learnify_db;
+```
+
+4. To restore the supplied sample database, open and import:
+
+`Documentation/Learnify_Database.sql`
+
+5. Execute the imported SQL script to restore the database tables and sample data.
+
+**Important:** Import the SQL backup into an empty database. The script contains DROP TABLE statements and can replace existing tables and their data.
 
 ### Database Configuration
 
-Set the following environment variables:
+Configure the following environment variables before starting the backend:
 
 - `DB_URL`
 - `DB_USERNAME`
 - `DB_PASSWORD`
+- `JWT_SECRET`
 
-Never upload actual database passwords or secret keys to GitHub.
+Use your own local MySQL username and password. Never upload actual passwords or secret keys to GitHub.
 
 ## 9. Backend Setup
 
@@ -152,9 +175,24 @@ Navigate to the backend directory:
 cd D:\learnify-fullstack\backend
 ```
 
-Configure the required database environment variables and JWT secret.
+Configure the database environment variables using your local MySQL details.
 
-Set `JWT_SECRET` to a strong, securely generated secret.
+Example:
+
+```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/learnify_db"
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = Read-Host "Enter your MySQL password"
+```
+
+Generate a JWT secret for the current PowerShell session:
+
+```powershell
+$bytes = New-Object byte[] 48
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+Write-Host "JWT_SECRET configured successfully."
+```
 
 Start the Spring Boot backend:
 
@@ -169,6 +207,10 @@ Backend URL:
 API Base URL:
 
 `http://localhost:8080/api`
+
+Keep the backend terminal running while using the application.
+
+**Note:** The environment variables must be configured again in a new terminal session.
 
 ## 10. Frontend Setup
 
@@ -186,7 +228,7 @@ Install the required packages:
 npm install
 ```
 
-Start the frontend:
+Start the React frontend:
 
 ```powershell
 npm run dev
@@ -196,9 +238,11 @@ Open the local frontend URL displayed in the terminal. It is usually:
 
 `http://localhost:5173`
 
+Keep the frontend terminal running while using the application.
+
 ## 11. API Documentation
 
-Learnify provides REST APIs for authentication, students, courses, batches, admissions, attendance, fees and dashboard statistics.
+Learnify provides REST APIs for authentication, students, courses, batches, admissions, attendance, fees, tasks and dashboard statistics.
 
 Swagger UI:
 
@@ -230,6 +274,9 @@ Refer to `Documentation/API_Documentation.md` for API details.
 - Admission approval and rejection.
 - Attendance tracking.
 - Fee payment records and history.
+- Individual student task assignment.
+- Batch-wise task assignment.
+- Student task status updates.
 - Dashboard statistics.
 - Reports and data management.
 - Form validation and error handling.
@@ -243,9 +290,9 @@ The project includes a test case report documenting 24 application test cases.
 - Failed: 0
 - Reported pass percentage: 100%
 
-Refer to `Documentation/Test_Case_Report.md` for the test case details.
-
 These results represent the application tests documented in the report; they should not be interpreted as 24 executed Postman tests.
+
+Refer to `Documentation/Test_Case_Report.md` for test case details.
 
 ## 14. Documentation Files
 
@@ -261,7 +308,23 @@ The Documentation folder contains:
 - Project Presentation
 - Application Screenshots
 
-## 15. Future Enhancements
+## 15. GitHub Repository
+
+The complete project source code and documentation are maintained on GitHub.
+
+Repository:
+
+https://github.com/gilbileomkar546-collab/Learnify-Coaching-Class-Admission-System
+
+The frontend is also published using GitHub Pages.
+
+Website:
+
+https://gilbileomkar546-collab.github.io/Learnify-Coaching-Class-Admission-System/
+
+**Note:** GitHub Pages hosts the frontend only. The backend and MySQL database must be configured and running separately for complete application functionality.
+
+## 16. Future Enhancements
 
 - Online payment gateway integration.
 - Student document upload.
@@ -269,13 +332,13 @@ The Documentation folder contains:
 - Advanced analytics and reporting.
 - Deployment to a cloud server.
 
-## 16. Project Objective
+## 17. Project Objective
 
 The main objective of Learnify is to provide a centralized digital platform for coaching class administration.
 
-It aims to reduce manual work, improve admission management, organize course and batch information, track attendance and maintain fee payment records.
+It aims to reduce manual work, improve admission management, organize course and batch information, track attendance, manage task assignments and maintain fee payment records.
 
-## 17. Conclusion
+## 18. Conclusion
 
 Learnify demonstrates the development of a full-stack web application using React.js, Java Spring Boot and MySQL.
 
