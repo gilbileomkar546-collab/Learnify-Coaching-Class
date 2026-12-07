@@ -50,16 +50,13 @@ public class SecurityConfig {
         return http
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
-
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
                 )
             )
-
             .authorizeHttpRequests(auth -> auth
 
-                // PUBLIC ENDPOINTS
                 .requestMatchers(
                     "/api/auth/**",
                     "/swagger-ui/**",
@@ -68,43 +65,34 @@ public class SecurityConfig {
                     "/error"
                 ).permitAll()
 
-                // TASK MANAGEMENT: ADMIN ONLY
                 .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/tasks"
+                    HttpMethod.POST, "/api/tasks"
                 ).hasRole("ADMIN")
 
                 .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/tasks"
+                    HttpMethod.GET, "/api/tasks"
                 ).hasRole("ADMIN")
 
-                // STUDENT: VIEW OWN TASKS
                 .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/tasks/my"
+                    HttpMethod.GET, "/api/tasks/my"
                 ).hasRole("STUDENT")
 
-                // STUDENT: UPDATE OWN TASK STATUS
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/api/tasks/assignments/*/status"
                 ).hasRole("STUDENT")
 
-                // FACULTY LIST: ADMIN ONLY
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/batches/faculty"
                 ).hasRole("ADMIN")
 
-                // PUBLIC COURSE AND BATCH LISTING
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/courses",
                     "/api/batches"
                 ).permitAll()
 
-                // ADMIN: CREATE COURSES, BATCHES AND FEES
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/courses",
@@ -113,104 +101,85 @@ public class SecurityConfig {
                     "/api/fees/**"
                 ).hasRole("ADMIN")
 
-                // ADMIN: UPDATE COURSES AND BATCHES
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/api/courses/**",
                     "/api/batches/**"
                 ).hasRole("ADMIN")
 
-                // ADMIN: DELETE COURSES AND BATCHES
                 .requestMatchers(
                     HttpMethod.DELETE,
                     "/api/courses/**",
                     "/api/batches/**"
                 ).hasRole("ADMIN")
 
-                // ADMIN ONLY: FACULTY MANAGEMENT
                 .requestMatchers("/api/faculty/**")
                 .hasRole("ADMIN")
 
-                // ADMIN DASHBOARD
                 .requestMatchers("/api/dashboard/**")
                 .hasRole("ADMIN")
 
-                // ADMIN ONLY: REPORTS
                 .requestMatchers("/api/reports/**")
                 .hasRole("ADMIN")
 
-                // ADMIN: MANAGE ADMISSIONS
                 .requestMatchers(
                     "/api/admissions/*/approve",
                     "/api/admissions/*/reject",
                     "/api/admissions/*/assign-batch"
                 ).hasRole("ADMIN")
 
-                // ADMIN AND FACULTY: MARK ATTENDANCE
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/attendance/**"
                 ).hasAnyRole("ADMIN", "FACULTY")
 
-                // ADMIN AND FACULTY: VIEW STUDENT LIST
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/students"
                 ).hasAnyRole("ADMIN", "FACULTY")
 
-                // ADMIN ONLY: EDIT STUDENT
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/api/students/*"
                 ).hasRole("ADMIN")
 
-                // ADMIN ONLY: DELETE STUDENT
                 .requestMatchers(
                     HttpMethod.DELETE,
                     "/api/students/*"
                 ).hasRole("ADMIN")
 
-                // STUDENT, FACULTY AND ADMIN: OTHER STUDENT RECORDS
                 .requestMatchers("/api/students/**")
                 .hasAnyRole("ADMIN", "FACULTY", "STUDENT")
 
-                // ADMIN ONLY: VIEW ALL ATTENDANCE HISTORY
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/attendance"
                 ).hasRole("ADMIN")
 
-                // VIEW STUDENT ATTENDANCE
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/attendance/**"
                 ).hasAnyRole("ADMIN", "FACULTY", "STUDENT")
 
-                // ADMIN ONLY: VIEW ALL PAYMENT HISTORY
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/fees"
                 ).hasRole("ADMIN")
 
-                // VIEW PAYMENT HISTORY BY STUDENT
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/fees/**"
                 ).hasAnyRole("ADMIN", "FACULTY", "STUDENT")
 
-                // ALL OTHER PROTECTED ENDPOINTS
                 .anyRequest().authenticated()
             )
-
             .addFilterBefore(
                 jwt,
                 UsernamePasswordAuthenticationFilter.class
             )
-
             .build();
     }
 
-    // CORS CONFIGURATION
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -218,7 +187,8 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
             "http://localhost:5173",
-            "http://127.0.0.1:5173"
+            "http://127.0.0.1:5173",
+            "https://gilbileomkar546-collab.github.io"
         ));
 
         configuration.setAllowedMethods(List.of(
@@ -240,13 +210,12 @@ public class SecurityConfig {
             "Authorization"
         ));
 
+        configuration.setAllowCredentials(false);
+
         UrlBasedCorsConfigurationSource source =
             new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration(
-            "/**",
-            configuration
-        );
+        source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }
