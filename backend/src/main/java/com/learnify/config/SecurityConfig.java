@@ -188,7 +188,8 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(
             "http://localhost:5173",
             "http://127.0.0.1:5173",
-            "https://gilbileomkar546-collab.github.io"
+            "https://gilbileomkar546-collab.github.io",
+            "https://learnify-coaching-class.vercel.app"
         ));
 
         configuration.setAllowedMethods(List.of(
